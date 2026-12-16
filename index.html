@@ -5895,6 +5895,46 @@ body {
   letter-spacing: 0.3px;
   pointer-events: none;
 }
+.rq-water {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  justify-content: flex-start;
+}
+.rq-water-kicker {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--rq-gold);
+}
+.rq-water-title {
+  margin: 0 0 2px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #f1e8d4;
+  text-shadow: none;
+}
+.rq-water-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.rq-water-line {
+  margin: 0;
+  font-family:
+    "Amiri Ruqyah",
+    "Noto Naskh Arabic",
+    "Traditional Arabic",
+    "Segoe UI",
+    Tahoma,
+    serif;
+  font-size: 17px;
+  line-height: 1.75;
+  text-align: center;
+  text-shadow: none;
+  filter: none;
+}
 /*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
 </style></head><body><div id="root"></div><script>window.instinctFile=Object.freeze({initialRoute:'/',route:function(){},navigate:function(){},send:function(){},data:{},asset:function(u){return u;},request:async function(){return {ok:true,json:async function(){return {};},text:async function(){return '';}};},live:{hold:function(){},reveal:function(){}}});</script><script>(() => {
   var __create = Object.create;
@@ -21078,7 +21118,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 
   // src/App.tsx
   var import_jsx_runtime27 = __toESM(require_jsx_runtime());
-  var RQ_VERSION = "v74";
+  var RQ_VERSION = "v75";
   var BISMILLAH = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0627\u0644\u0644\u0651\u064E\u0647\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0652\u0645\u064E\u0670\u0646\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650";
   function useLines(lines) {
     const [index, setIndex] = (0, import_react30.useState)(1);
@@ -21394,12 +21434,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       return () => cancelAnimationFrame(raf);
     }, []);
     const n = verse.lines.length;
-    return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "rq-recite", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "rq-kicker", children: "\u0627\u0644\u0639\u0645\u0644 \u0641\u064A \u0627\u0644\u0645\u0627\u064A\u0629" }),
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h3", { className: "rq-choice-title", children: "\u0627\u0642\u0631\u0627 \u0627\u0644\u0622\u064A\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u0645\u0627\u064A\u0629" }),
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "rq-verses", children: verse.lines.map((ln2, i) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "rq-water", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "rq-water-kicker", children: "\u0627\u0644\u0639\u0645\u0644 \u0641\u064A \u0627\u0644\u0645\u0627\u064A\u0629" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h3", { className: "rq-water-title", children: "\u0627\u0642\u0631\u0627 \u0627\u0644\u0622\u064A\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u0645\u0627\u064A\u0629" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "rq-water-lines", children: verse.lines.map((ln2, i) => {
         const local = Math.max(0, Math.min(1, p * n - i));
-        return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: local > 0.15 ? "rq-verse is-live" : "rq-verse", style: { opacity: 0.45 + 0.55 * local }, children: ln2 }, i);
+        return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "rq-water-line", style: { opacity: 0.42 + 0.58 * local, color: local > 0.2 ? "#f6ecd6" : "#a89f8c" }, children: ln2 }, i);
       }) }),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "rq-meter", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(p * 100), "aria-label": "\u0642\u0631\u0627\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0627\u064A\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "rq-meter-fill", style: { transform: "scaleX(" + p.toFixed(4) + ")" } }) }),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "rq-mic", children: heard ? "\u0633\u0627\u0645\u0639\u0643. \u0643\u0645\u0651\u0644 \u0644\u062D\u062F \u0645\u0627 \u0627\u0644\u0645\u0627\u064A\u0629 \u062A\u0647\u062F\u0649." : "\u0627\u0642\u0631\u0627 \u0628\u0635\u0648\u062A\u0643. \u0627\u0644\u0645\u0627\u064A\u0629 \u0628\u062A\u062A\u062D\u0631\u0643 \u0645\u0639 \u0635\u0648\u062A\u0643 \u0628\u0633." })
