@@ -20234,16 +20234,107 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       drawHand(t, dt3, Math.max(0, Math.min(1, st3.touch || 0)));
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
+    function drawThreads(cx, cy, size, prog, lv, touch, T, brk) {
+      if (brk > 0.55) return;
+      const K2 = 6;
+      const tg = Math.max(0, 1 - prog * 1.15);
+      const fade = Math.max(0, 1 - brk * 2);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.47, 0, 6.284);
+      ctx.clip();
+      ctx.lineCap = "round";
+      for (let i = 0; i < K2; i++) {
+        const seed = i * 1.7 + 0.4;
+        const segs = 13;
+        const pts = [];
+        for (let j = 0; j <= segs; j++) {
+          const u = j / segs;
+          const ang = u * 6.283 + seed + (1 - prog) * 2.4 + T * 0.22 * (0.4 + lv);
+          const rr2 = size * (0.085 + 0.235 * Math.abs(Math.sin(u * 3.1 + seed))) * tg + size * 0.045;
+          const wob = Math.sin(T * 2.3 + u * 7.1 + seed) * (8e-3 + 0.055 * lv + 0.03 * touch) * size;
+          const tx = cx + Math.cos(ang) * rr2 + wob;
+          const ty = cy + Math.sin(ang) * rr2 * 0.82 + wob * 0.7;
+          const lx = cx + (i - (K2 - 1) / 2) * size * 0.052;
+          const ly = cy + size * 0.3 - u * size * 0.72 + Math.sin(T * 1.4 + i) * size * 8e-3;
+          const k3 = 1 - tg;
+          pts.push({ x: tx + (lx - tx) * k3, y: ty + (ly - ty) * k3 });
+        }
+        const rC = Math.round(150 + 105 * (1 - tg));
+        const gC = Math.round(28 + 150 * (1 - tg));
+        const bC = Math.round(24 + 60 * (1 - tg));
+        const alpha = (0.3 + 0.42 * lv + 0.16 * touch) * fade * (0.55 + 0.45 * tg);
+        ctx.strokeStyle = "rgba(" + rC + "," + gC + "," + bC + "," + alpha.toFixed(3) + ")";
+        ctx.lineWidth = Math.max(0.8, size * (6e-3 + 4e-3 * tg));
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
+        ctx.stroke();
+      }
+      const knotR = size * (0.085 * tg + 0.012);
+      if (knotR > 1) {
+        const kg = ctx.createRadialGradient(cx, cy, 0, cx, cy, knotR);
+        kg.addColorStop(0, "rgba(12,4,3," + (0.72 * fade * tg).toFixed(3) + ")");
+        kg.addColorStop(0.7, "rgba(70,10,8," + (0.42 * fade * tg).toFixed(3) + ")");
+        kg.addColorStop(1, "rgba(70,10,8,0)");
+        ctx.fillStyle = kg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, knotR, 0, 6.284);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    function drawWorkSmoke(cx, cy, size, prog, lv, T, brk) {
+      const N3 = Math.round(14 * QUAL);
+      const heat = 0.25 + 0.55 * lv + 0.35 * prog;
+      for (let i = 0; i < N3; i++) {
+        const seed = i * 41 % 97;
+        const sp = 0.2 + seed % 13 / 22;
+        const life = (T * sp + seed / 97) % 1;
+        const px = cx + Math.sin(seed * 2.3 + T * 0.7 + life * 3.1) * size * 0.26;
+        const py = cy + size * 0.26 - life * size * (0.75 + prog * 0.35);
+        const al2 = Math.max(0, (1 - life) * heat * 0.3 * (1 - brk * 0.8));
+        if (al2 <= 0.01) continue;
+        const rad = size * (0.01 + 0.02 * life);
+        const g = ctx.createRadialGradient(px, py, 0, px, py, rad * 2.6);
+        g.addColorStop(0, "rgba(255,190,120," + (al2 * 0.9).toFixed(3) + ")");
+        g.addColorStop(0.45, "rgba(190,80,30," + (al2 * 0.45).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(120,40,20,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, rad * 2.6, 0, 6.284);
+        ctx.fill();
+      }
+    }
     function drawWork(st3, g, warpAt) {
       if (!workMasked) return;
       const brk = Math.max(0, Math.min(1, st3.workBreak || 0));
       if (brk >= 1) return;
       const crack = Math.max(0, Math.min(1, st3.workCrack || 0));
+      const T = st3.t || 0;
+      const lv = Math.max(0, Math.min(1, st3.voice || 0));
+      const touch = Math.max(0, Math.min(1, st3.touch || 0));
+      const prog = Math.max(0, Math.min(1, st3.progress || 0));
       const wf = warpAt(0.5, 0.6);
       const size = Math.min(g.dw * 0.26, H2 * 0.34);
       const cx = g.dx + wf.ox + g.dw * 0.5;
       let cy = g.dy + wf.oy + g.dh * 0.6;
       cy = Math.max(H2 * 0.56, Math.min(H2 * 0.8, cy));
+      const shake = lv * (4e-3 + prog * 6e-3) * size;
+      const sx = Math.sin(T * 41.3) * shake + Math.sin(T * 27.1) * shake * 0.6;
+      const sy = Math.cos(T * 37.7) * shake * 0.8 + Math.sin(T * 19.3) * shake * 0.4;
+      const glowR = size * (0.62 + 0.16 * prog + 0.1 * lv);
+      const glowA = 0.1 + 0.3 * lv + 0.22 * prog + 0.12 * touch;
+      const halo = ctx.createRadialGradient(cx, cy, size * 0.2, cx, cy, glowR);
+      halo.addColorStop(0, "rgba(255,96,36," + (glowA * 0.55).toFixed(3) + ")");
+      halo.addColorStop(0.55, "rgba(214,52,18," + (glowA * 0.3).toFixed(3) + ")");
+      halo.addColorStop(1, "rgba(180,20,10,0)");
+      ctx.save();
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, glowR, 0, 6.284);
+      ctx.fill();
+      ctx.restore();
       const sh = ctx.createRadialGradient(cx, cy + size * 0.3, size * 0.05, cx, cy + size * 0.3, size * 0.55);
       sh.addColorStop(0, "rgba(0,0,0,0.55)");
       sh.addColorStop(1, "rgba(0,0,0,0)");
@@ -20256,9 +20347,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       ctx.fill();
       ctx.restore();
       if (brk <= 1e-3) {
+        const grow = 1 + 0.018 * lv + 0.012 * touch + 0.03 * prog;
         ctx.save();
         ctx.globalAlpha = 1;
-        ctx.drawImage(workMasked, cx - size / 2, cy - size / 2, size, size);
+        ctx.translate(cx + sx, cy + sy);
+        ctx.scale(grow, grow);
+        ctx.drawImage(workMasked, -size / 2, -size / 2, size, size);
         ctx.restore();
       } else if (st3.workKind === "burn") {
         ctx.save();
@@ -20305,16 +20399,16 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
             const ox = Math.cos(ang) * sp * size * 0.55 * brk;
             const oy = -Math.sin(ang) * sp * size * 0.3 * brk + size * 0.85 * brk * brk;
             const rot = (seed % 2 ? 1 : -1) * brk * (0.8 + seed * 0.12);
-            const sx = ix * (workMasked.width / N3);
-            const sy = iy * (workMasked.height / N3);
+            const sx2 = ix * (workMasked.width / N3);
+            const sy2 = iy * (workMasked.height / N3);
             ctx.save();
             ctx.translate(cx - size / 2 + cell * (ix + 0.5) + ox, cy - size / 2 + cell * (iy + 0.5) + oy);
             ctx.rotate(rot);
             ctx.globalAlpha = Math.max(0, 1 - brk * 1.15);
             ctx.drawImage(
               workMasked,
-              sx,
-              sy,
+              sx2,
+              sy2,
               workMasked.width / N3,
               workMasked.height / N3,
               -cell / 2,
@@ -20337,6 +20431,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           ctx.fill();
         }
       }
+      drawThreads(cx + sx * 0.6, cy + sy * 0.6, size, prog, lv, touch, T, brk);
+      drawWorkSmoke(cx, cy, size, prog, lv, T, brk);
       if (crack > 0.02 && brk < 0.2) {
         ctx.save();
         ctx.translate(cx, cy);
@@ -20646,7 +20742,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 
   // src/App.tsx
   var import_jsx_runtime27 = __toESM(require_jsx_runtime());
-  var RQ_VERSION = "v60";
+  var RQ_VERSION = "v61";
   var BISMILLAH = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0627\u0644\u0644\u0651\u064E\u0647\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0652\u0645\u064E\u0670\u0646\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650";
   function useLines(lines) {
     const [index, setIndex] = (0, import_react30.useState)(1);
@@ -21100,7 +21196,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           audio.scream(MURMURS[Math.floor(Math.random() * MURMURS.length)], { gain: 0.26, pitch: 112 + Math.random() * 14 });
         }
         joltRef.current *= Math.pow(0.82, dt3 * 60);
-        sceneRef.current?.draw({ t, convulse: conv, touch: touchVis, mouth, progress: p, jolt: joltRef.current, workCrack: Math.max(0, Math.min(1, (p - 0.55) / 0.4)), workKind: workKind() });
+        sceneRef.current?.draw({ t, convulse: conv, touch: touchVis, mouth, progress: p, voice: on2 ? lvl : 0, jolt: joltRef.current, workCrack: Math.max(0, Math.min(1, (p - 0.55) / 0.4)), workKind: workKind() });
         const fill = meterRef.current;
         if (fill) fill.style.transform = "scaleX(" + p.toFixed(4) + ")";
         if (p >= 1 || now - lastPaint > 70 || Math.abs(p - lastPushed) > 0.03) {
