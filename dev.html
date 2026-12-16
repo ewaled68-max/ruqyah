@@ -19697,6 +19697,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   function createSessionScene(canvas, opts = {}) {
     opts = opts || {};
     const ctx = canvas.getContext("2d");
+    const WORK_OBJECT = opts.workObject !== false;
     let W3 = 1, H2 = 1, DPR = 1;
     const cam = { x: 0, y: 1.16, z: 0, fov: 1.02, cy: opts.cy ?? 0.5, sway: 1 };
     let QUAL = 1;
@@ -20046,6 +20047,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       const u = (b - wy) / (b - a);
       return u * u * (3 - 2 * u);
     }
+    let knotPt = { x: 0, y: 0, r: 0, on: false };
     let jolt = 0;
     let handH = 0;
     let handLanded = false;
@@ -20231,7 +20233,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       }
       ctx.setTransform(cs2, 0, yaw * 0.11, cs2, -yaw * W3 * 0.11, pitch * H2 * 0.07);
       drawWork(st3, { dx, dy, dw, dh }, warpAt);
-      drawHand(t, dt3, Math.max(0, Math.min(1, st3.touch || 0)));
+      drawHand(t, dt3, Math.max(0, Math.min(1, st3.touch || 0)), Math.max(0, Math.min(1, st3.voice || 0)), prog);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
     function drawThreads(cx, cy, size, prog, lv, touch, T, brk) {
@@ -20307,9 +20309,15 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       }
     }
     function drawWork(st3, g, warpAt) {
-      if (!workMasked) return;
+      if (!workMasked && !WORK_OBJECT) {
+        knotPt.on = false;
+        return;
+      }
       const brk = Math.max(0, Math.min(1, st3.workBreak || 0));
-      if (brk >= 1) return;
+      if (brk >= 1) {
+        knotPt.on = false;
+        return;
+      }
       const crack = Math.max(0, Math.min(1, st3.workCrack || 0));
       const T = st3.t || 0;
       const lv = Math.max(0, Math.min(1, st3.voice || 0));
@@ -20346,6 +20354,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       ctx.arc(0, 0, size * 0.55, 0, 6.284);
       ctx.fill();
       ctx.restore();
+      if (WORK_OBJECT) {
+        drawWorkObject(cx + sx, cy + sy, size, prog, lv, touch, T, brk);
+        knotPt = { x: cx + sx, y: cy + sy, r: size, on: brk < 0.9 };
+        return;
+      }
       if (brk <= 1e-3) {
         const grow = 1 + 0.018 * lv + 0.012 * touch + 0.03 * prog;
         ctx.save();
@@ -20431,6 +20444,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           ctx.fill();
         }
       }
+      knotPt = { x: cx + sx * 0.6, y: cy + sy * 0.6, r: size, on: true };
       drawThreads(cx + sx * 0.6, cy + sy * 0.6, size, prog, lv, touch, T, brk);
       drawWorkSmoke(cx, cy, size, prog, lv, T, brk);
       if (crack > 0.02 && brk < 0.2) {
@@ -20455,7 +20469,200 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         ctx.restore();
       }
     }
-    function drawHand(t, dt3, touch) {
+    const CORDS = 4;
+    function cordKnots(prog) {
+      const out = [];
+      for (let i = 0; i < CORDS; i++) {
+        const u = Math.max(0, Math.min(1, prog * 1.32 - i * 0.16));
+        out.push(u);
+      }
+      return out;
+    }
+    function drawWorkObject(cx, cy, size, prog, lv, touch, T, brk) {
+      const R3 = size * 0.4;
+      const heat = Math.min(1, 0.25 + 0.5 * lv + 0.35 * prog + 0.2 * touch);
+      const shake = (lv * 6e-3 + prog * 4e-3) * size;
+      const jx = Math.sin(T * 39.1) * shake, jy = Math.cos(T * 33.7) * shake * 0.7;
+      const ox = cx + jx, oy = cy + jy;
+      ctx.save();
+      ctx.translate(ox, oy + R3 * 0.95);
+      ctx.scale(1, 0.3);
+      const gsh = ctx.createRadialGradient(0, 0, R3 * 0.1, 0, 0, R3 * 1.5);
+      gsh.addColorStop(0, "rgba(0,0,0,0.62)");
+      gsh.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gsh;
+      ctx.beginPath();
+      ctx.arc(0, 0, R3 * 1.5, 0, 6.284);
+      ctx.fill();
+      ctx.restore();
+      const open = Math.max(0, Math.min(1, (prog - 0.62) / 0.38));
+      const sink = Math.max(0, Math.min(1, brk));
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.rotate(Math.sin(T * 0.5) * 0.02 + (1 - prog) * 0.03);
+      const clothA = Math.max(0, 1 - sink * 1.05);
+      if (clothA > 0.01) {
+        const body = ctx.createRadialGradient(-R3 * 0.35, -R3 * 0.45, R3 * 0.08, 0, 0, R3 * 1.12);
+        body.addColorStop(0, "rgba(122,104,84," + (0.98 * clothA).toFixed(3) + ")");
+        body.addColorStop(0.45, "rgba(84,68,54," + (0.98 * clothA).toFixed(3) + ")");
+        body.addColorStop(0.78, "rgba(52,40,31," + (0.98 * clothA).toFixed(3) + ")");
+        body.addColorStop(1, "rgba(26,19,14," + (0.98 * clothA).toFixed(3) + ")");
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, R3, R3 * 0.86, 0.1, 0, 6.284);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(20,14,10," + (0.45 * clothA).toFixed(3) + ")";
+        ctx.lineWidth = Math.max(1, R3 * 0.035);
+        for (let f2 = 0; f2 < 4; f2++) {
+          const a0 = -0.9 + f2 * 0.55;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, R3 * (0.94 - f2 * 0.06), R3 * (0.8 - f2 * 0.05), 0.1, a0, a0 + 1.5);
+          ctx.stroke();
+        }
+        const sheen = ctx.createLinearGradient(-R3, -R3, R3 * 0.4, R3);
+        sheen.addColorStop(0, "rgba(255,238,210," + (0.1 * clothA).toFixed(3) + ")");
+        sheen.addColorStop(0.5, "rgba(255,238,210,0)");
+        ctx.fillStyle = sheen;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, R3, R3 * 0.86, 0.1, 0, 6.284);
+        ctx.fill();
+        if (open > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = open * clothA;
+          ctx.fillStyle = "rgba(8,5,4,0.92)";
+          ctx.beginPath();
+          ctx.ellipse(0, -R3 * 0.05, R3 * (0.3 + 0.45 * open), R3 * (0.16 + 0.34 * open), 0.05, 0, 6.284);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      const itemsA = Math.max(0, Math.min(1, (prog - 0.35) / 0.45));
+      if (itemsA > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = itemsA * Math.max(0, 1 - sink * 0.9);
+        const lift = open * R3 * 0.55;
+        ctx.save();
+        ctx.translate(-R3 * 0.18, -R3 * 0.28 - lift);
+        ctx.rotate(-0.22 + open * 0.1);
+        const cw = R3 * 0.62, ch = R3 * 0.2;
+        const cg = ctx.createLinearGradient(0, -ch / 2, 0, ch / 2);
+        cg.addColorStop(0, "rgba(176,140,92,1)");
+        cg.addColorStop(0.5, "rgba(132,98,58,1)");
+        cg.addColorStop(1, "rgba(88,62,36,1)");
+        ctx.fillStyle = cg;
+        ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+        ctx.fillStyle = "rgba(60,40,22,0.95)";
+        for (let i = 0; i < 9; i++) {
+          ctx.fillRect(-cw / 2 + cw * (0.08 + i * 0.098), ch * 0.1, cw * 0.026, ch * 0.55);
+        }
+        ctx.restore();
+        ctx.strokeStyle = "rgba(18,12,9,0.85)";
+        ctx.lineWidth = Math.max(0.7, R3 * 0.012);
+        for (let i = 0; i < 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(R3 * (0.02 + i * 0.03), -R3 * 0.1 - lift);
+          ctx.bezierCurveTo(R3 * (0.16 + i * 0.02), -R3 * 0.26 - lift, R3 * (0.24 - i * 0.01), R3 * 0.06 - lift, R3 * (0.1 + i * 0.02), R3 * 0.26 - lift);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(150,120,74,0.9)";
+        ctx.lineWidth = Math.max(0.8, R3 * 0.018);
+        for (let i = 0; i < 6; i++) {
+          const a = -1.1 + i * 0.42;
+          ctx.beginPath();
+          ctx.moveTo(0, -R3 * 0.05 - lift);
+          ctx.quadraticCurveTo(Math.cos(a) * R3 * 0.22, -R3 * 0.2 - lift, Math.cos(a) * R3 * 0.34, Math.sin(a) * R3 * 0.18 - lift);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      const ks2 = cordKnots(prog);
+      for (let i = 0; i < CORDS; i++) {
+        const u = ks2[i];
+        const ang = -0.6 + i * 0.52 + (1 - u) * 0.05;
+        const rr2 = R3 * (1.02 + 0.1 * u);
+        const slip = u * u * R3 * 0.55;
+        const al2 = Math.max(0, 1 - u * 1.15) * Math.max(0, 1 - sink * 1.1);
+        if (al2 <= 0.02) continue;
+        const wob = Math.sin(T * (2 + i * 0.4) + i) * (0.012 + 0.05 * lv) * R3;
+        ctx.save();
+        ctx.globalAlpha = al2;
+        ctx.translate(Math.cos(ang) * rr2 * 0.3, Math.sin(ang) * rr2 * 0.3 + slip);
+        ctx.rotate(ang + (1 - u) * 0.15);
+        ctx.strokeStyle = "rgba(38,30,22,0.95)";
+        ctx.lineWidth = Math.max(1.2, R3 * (0.03 - 0.01 * u));
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rr2 * 0.52, rr2 * 0.3, 0.2, -2.5 + wob, 1.1 + wob);
+        ctx.stroke();
+        const kx = Math.cos(1.9) * rr2 * 0.44, ky = Math.sin(1.9) * rr2 * 0.26;
+        const gap = u * R3 * 0.1;
+        ctx.strokeStyle = "rgba(28,21,15,0.98)";
+        ctx.lineWidth = Math.max(1.4, R3 * 0.038);
+        ctx.beginPath();
+        ctx.ellipse(kx - gap, ky, R3 * 0.085, R3 * 0.055, 0.6, 0, 6.284);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(kx + gap, ky + u * R3 * 0.05, R3 * 0.075, R3 * 0.048, -0.4, 0, 6.284);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(52,40,30,0.9)";
+        ctx.lineWidth = Math.max(1, R3 * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(kx + gap, ky);
+        ctx.quadraticCurveTo(kx + R3 * 0.22, ky - R3 * 0.1 + wob * 2, kx + R3 * (0.3 + 0.25 * u), ky + R3 * (0.16 + 0.5 * u));
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (heat > 0.15 && sink < 1) {
+        const hg = ctx.createRadialGradient(0, R3 * 0.25, R3 * 0.05, 0, R3 * 0.25, R3 * 1.1);
+        hg.addColorStop(0, "rgba(255,120,40," + (0.1 * heat).toFixed(3) + ")");
+        hg.addColorStop(1, "rgba(255,90,20,0)");
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(0, R3 * 0.25, R3 * 1.1, 0, 6.284);
+        ctx.fill();
+      }
+      ctx.restore();
+      if (brk > 1e-3) {
+        const bowlY = oy + R3 * 1.25;
+        const bw = R3 * 1.55, bh = R3 * 0.5;
+        ctx.save();
+        const bg = ctx.createLinearGradient(0, bowlY - bh, 0, bowlY + bh);
+        bg.addColorStop(0, "rgba(120,120,126,0.95)");
+        bg.addColorStop(1, "rgba(46,46,52,0.95)");
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.ellipse(ox, bowlY, bw, bh, 0, 0, 6.284);
+        ctx.fill();
+        const wg2 = ctx.createLinearGradient(0, bowlY - bh * 0.8, 0, bowlY + bh * 0.8);
+        wg2.addColorStop(0, "rgba(28,52,60,0.92)");
+        wg2.addColorStop(1, "rgba(10,22,28,0.95)");
+        ctx.fillStyle = wg2;
+        ctx.beginPath();
+        ctx.ellipse(ox, bowlY, bw * 0.92, bh * 0.82, 0, 0, 6.284);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(180,220,230," + (0.3 * (1 - brk * 0.6)).toFixed(3) + ")";
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 3; i++) {
+          const rr2 = bw * (0.25 + i * 0.22) * (0.6 + brk * 0.7);
+          ctx.beginPath();
+          ctx.ellipse(ox, bowlY, rr2, rr2 * 0.32, 0, 0, 6.284);
+          ctx.stroke();
+        }
+        for (let i = 0; i < 8; i++) {
+          const a = i * 2.399 % 6.283;
+          const rr2 = bw * (0.12 + i * 13 % 70 / 190);
+          const px = ox + Math.cos(a) * rr2, py = bowlY + Math.sin(a) * rr2 * 0.3 - brk * R3 * 0.3;
+          ctx.fillStyle = "rgba(200,235,240," + (0.25 * (1 - brk)).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(px, py, R3 * (0.012 + i % 3 * 6e-3), 0, 6.284);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+    function drawHand(t, dt3, touch, lv, prog) {
+      lv = lv || 0;
+      prog = prog || 0;
       const REST = 0;
       const target = touch > 0.5 ? touch : REST;
       handH += (target - handH) * Math.min(1, dt3 * (target > handH ? 7 : 3.4));
@@ -20477,10 +20684,23 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       const x1 = W3 * 0.7, y1 = H2 * 0.5;
       let cx = x0 + (x1 - x0) * e2;
       let cy = y0 + (y1 - y0) * e2;
-      const rot = (30 - 40 * e2) * Math.PI / 180;
+      const rot = (30 - 40 * e2) * Math.PI / 180 + twist;
       const held = Math.max(0, Math.min(1, (handH - 0.72) / 0.28));
       cx += Math.sin(t * 22.7) * W3 * 45e-4 * held;
       cy += Math.cos(t * 26.9) * H2 * 35e-4 * held;
+      const tugPhase = Math.sin(t * 2.6) * 0.5 + Math.sin(t * 1.13 + 1.2) * 0.5;
+      const tug = held * (0.35 + 0.65 * lv) * (0.55 + 0.45 * tugPhase) * (1 - Math.min(1, prog * 0.8));
+      let pullX = 0, pullY = 0, twist = 0;
+      if (knotPt.on) {
+        const dxk = knotPt.x - cx, dyk = knotPt.y - cy;
+        const dl2 = Math.hypot(dxk, dyk) || 1;
+        const amp = Math.min(W3, H2) * (0.01 + 0.028 * lv) * tug;
+        pullX = dxk / dl2 * amp;
+        pullY = dyk / dl2 * amp;
+        twist = dxk / dl2 * 0.06 * tug;
+      }
+      cx += pullX;
+      cy += pullY;
       const hw = size;
       const hh = size * (handImg.height / handImg.width);
       const hx = cx - hw * 0.5;
@@ -20742,7 +20962,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 
   // src/App.tsx
   var import_jsx_runtime27 = __toESM(require_jsx_runtime());
-  var RQ_VERSION = "v61";
+  var RQ_VERSION = "v63";
   var BISMILLAH = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0627\u0644\u0644\u0651\u064E\u0647\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0652\u0645\u064E\u0670\u0646\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650";
   function useLines(lines) {
     const [index, setIndex] = (0, import_react30.useState)(1);
@@ -21012,6 +21232,60 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "rq-kicker", children: "\u0627\u0644\u0639\u0645\u0644 \u0628\u064A\u062A\u0641\u0643" }),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h3", { className: "rq-choice-title", children: cs2.site }),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "rq-object", children: cs2.action })
+    ] });
+  }
+  function WaterRecite({ verse, micRef, onDone }) {
+    const [p, setP] = (0, import_react30.useState)(0);
+    const pRef = (0, import_react30.useRef)(0);
+    const [heard, setHeard] = (0, import_react30.useState)(false);
+    (0, import_react30.useEffect)(() => {
+      let raf = 0;
+      let last = performance.now();
+      let env = 0;
+      let floor = 0.02;
+      const tick = (now) => {
+        const dt3 = Math.min(0.06, (now - last) / 1e3);
+        last = now;
+        const mic = micRef.current;
+        let voice = 0;
+        if (mic) {
+          mic.analyser.getByteTimeDomainData(mic.data);
+          let sum = 0;
+          for (let i = 0; i < mic.data.length; i++) {
+            const v = (mic.data[i] - 128) / 128;
+            sum += v * v;
+          }
+          env = Math.max(Math.sqrt(sum / mic.data.length), env * 0.9);
+          voice = env;
+        }
+        if (voice > 0 && voice < floor * 1.4) floor = floor * 0.98 + voice * 0.02;
+        const thr = Math.max(0.05, floor * 2.3);
+        if (mic && voice > thr) {
+          pRef.current = Math.min(1, pRef.current + dt3 * 0.22);
+          if (!heard) setHeard(true);
+        } else if (pRef.current > 0) {
+          pRef.current = Math.max(0, pRef.current - dt3 * 0.1);
+        }
+        setP(pRef.current);
+        if (pRef.current >= 1) {
+          onDone();
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      return () => cancelAnimationFrame(raf);
+    }, []);
+    const n = verse.lines.length;
+    return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "rq-recite", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "rq-kicker", children: "\u0627\u0644\u0639\u0645\u0644 \u0641\u064A \u0627\u0644\u0645\u0627\u064A\u0629" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h3", { className: "rq-choice-title", children: "\u0627\u0642\u0631\u0627 \u0627\u0644\u0622\u064A\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u0645\u0627\u064A\u0629" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "rq-verses", children: verse.lines.map((ln2, i) => {
+        const local = Math.max(0, Math.min(1, p * n - i));
+        return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: local > 0.15 ? "rq-verse is-live" : "rq-verse", style: { opacity: 0.45 + 0.55 * local }, children: ln2 }, i);
+      }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "rq-meter", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(p * 100), "aria-label": "\u0642\u0631\u0627\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0627\u064A\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "rq-meter-fill", style: { transform: "scaleX(" + p.toFixed(4) + ")" } }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "rq-mic", children: heard ? "\u0633\u0627\u0645\u0639\u0643. \u0643\u0645\u0651\u0644 \u0644\u062D\u062F \u0645\u0627 \u0627\u0644\u0645\u0627\u064A\u0629 \u062A\u0647\u062F\u0649." : "\u0627\u0642\u0631\u0627 \u0628\u0635\u0648\u062A\u0643. \u0627\u0644\u0645\u0627\u064A\u0629 \u0628\u062A\u062A\u062D\u0631\u0643 \u0645\u0639 \u0635\u0648\u062A\u0643 \u0628\u0633." })
     ] });
   }
   function Recite({ verse, taunts, micRef, onDone, onExit }) {
@@ -21524,8 +21798,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       const cs2 = CASES[phase.ci];
       body = /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Stage, { tension: 0.62, shake: 0.5, workBreak: breakP, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Destroy, { cs: cs2, onTick: setBreakP, onDone: () => {
         setBreakP(0);
-        setPhase({ kind: "released", ci: phase.ci });
+        setPhase({ kind: "water", ci: phase.ci });
       } }) });
+    }
+    if (phase.kind === "water") {
+      const cs2 = CASES[phase.ci];
+      const lastVerse = cs2.verses[cs2.verses.length - 1];
+      body = /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Stage, { tension: 0.12, workBreak: 0.98, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(WaterRecite, { verse: lastVerse, micRef, onDone: () => setPhase({ kind: "released", ci: phase.ci }) }) });
     }
     if (phase.kind === "released") {
       const cs2 = CASES[phase.ci];
