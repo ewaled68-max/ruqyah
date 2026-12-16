@@ -15677,7 +15677,7 @@ body {
       return entries[index];
     }
     function createMemoryLocation(to, state = null, key, mask) {
-      let location2 = createLocation(
+      let location = createLocation(
         entries ? getCurrentLocation().pathname : "/",
         to,
         state,
@@ -15685,12 +15685,12 @@ body {
         mask
       );
       warning(
-        location2.pathname.charAt(0) === "/",
+        location.pathname.charAt(0) === "/",
         `relative pathnames are not supported in memory history: ${JSON.stringify(
           to
         )}`
       );
-      return location2;
+      return location;
     }
     function createHref2(to) {
       return typeof to === "string" ? to : createPath(to);
@@ -15770,7 +15770,7 @@ body {
     return Math.random().toString(36).substring(2, 10);
   }
   function createLocation(current, to, state = null, key, mask) {
-    let location2 = {
+    let location = {
       pathname: typeof current === "string" ? current : current.pathname,
       search: "",
       hash: "",
@@ -15783,7 +15783,7 @@ body {
       key: to && to.key || key || createKey(),
       mask
     };
-    return location2;
+    return location;
   }
   function createPath({
     pathname = "/",
@@ -15821,8 +15821,8 @@ body {
     return matchRoutesImpl(routes, locationArg, basename, false);
   }
   function matchRoutesImpl(routes, locationArg, basename, allowPartial, precomputedBranches) {
-    let location2 = typeof locationArg === "string" ? parsePath(locationArg) : locationArg;
-    let pathname = stripBasename(location2.pathname || "/", basename);
+    let location = typeof locationArg === "string" ? parsePath(locationArg) : locationArg;
+    let pathname = stripBasename(location.pathname || "/", basename);
     if (pathname == null) {
       return null;
     }
@@ -16378,9 +16378,9 @@ body {
     // eslint-disable-next-line no-script-url
     "javascript:"
   ];
-  function hasInvalidProtocol(location2) {
+  function hasInvalidProtocol(location) {
     try {
-      return invalidProtocols.includes(new URL(location2).protocol);
+      return invalidProtocols.includes(new URL(location).protocol);
     } catch {
       return false;
     }
@@ -16584,18 +16584,18 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       );
     }
     let locationFromContext = useLocation();
-    let location2;
+    let location;
     if (locationArg) {
       let parsedLocationArg = typeof locationArg === "string" ? parsePath(locationArg) : locationArg;
       invariant(
         parentPathnameBase === "/" || parsedLocationArg.pathname?.startsWith(parentPathnameBase),
         `When overriding the location using \`<Routes location>\` or \`useRoutes(routes, location)\`, the location pathname must begin with the portion of the URL pathname that was matched by all parent routes. The current pathname base is "${parentPathnameBase}" but pathname "${parsedLocationArg.pathname}" was given in the \`location\` prop.`
       );
-      location2 = parsedLocationArg;
+      location = parsedLocationArg;
     } else {
-      location2 = locationFromContext;
+      location = locationFromContext;
     }
-    let pathname = location2.pathname || "/";
+    let pathname = location.pathname || "/";
     let remainingPathname = pathname;
     if (parentPathnameBase !== "/") {
       let parentSegments = parentPathnameBase.replace(/^\//, "").split("/");
@@ -16614,11 +16614,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     if (ENABLE_DEV_WARNINGS) {
       warning(
         parentRoute || matches != null,
-        `No routes matched location "${location2.pathname}${location2.search}${location2.hash}" `
+        `No routes matched location "${location.pathname}${location.search}${location.hash}" `
       );
       warning(
         matches == null || matches[matches.length - 1].route.element !== void 0 || matches[matches.length - 1].route.Component !== void 0 || matches[matches.length - 1].route.lazy !== void 0,
-        `Matched leaf route at location "${location2.pathname}${location2.search}${location2.hash}" does not have an element or Component. This means it will render an <Outlet /> with a null value by default resulting in an "empty" page.`
+        `Matched leaf route at location "${location.pathname}${location.search}${location.hash}" does not have an element or Component. This means it will render an <Outlet /> with a null value by default resulting in an "empty" page.`
       );
     }
     let renderedMatches = _renderMatches(
@@ -16662,7 +16662,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
               state: null,
               key: "default",
               mask: void 0,
-              ...location2
+              ...location
             },
             navigationType: "POP"
             /* Pop */
@@ -17351,7 +17351,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       )
     );
   }
-  function getNewMatchesForLinks(page, nextMatches, currentMatches, manifest, location2, mode) {
+  function getNewMatchesForLinks(page, nextMatches, currentMatches, manifest, location, mode) {
     let isNew = (match, index) => {
       if (!currentMatches[index]) return true;
       return match.route.id !== currentMatches[index].route.id;
@@ -17381,7 +17381,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         if (match.route.shouldRevalidate) {
           let routeChoice = match.route.shouldRevalidate({
             currentUrl: new URL(
-              location2.pathname + location2.search + location2.hash,
+              location.pathname + location.search + location.hash,
               window.origin
             ),
             currentParams: currentMatches[0]?.params || {},
@@ -17581,11 +17581,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     matches: nextMatches,
     ...linkProps
   }) {
-    let location2 = useLocation();
+    let location = useLocation();
     let { future } = useFrameworkContext();
     let { basename } = useDataRouterContext2();
     let dataHrefs = React8.useMemo(() => {
-      if (page === location2.pathname + location2.search + location2.hash) {
+      if (page === location.pathname + location.search + location.hash) {
         return [];
       }
       let url = singleFetchUrl(
@@ -17611,7 +17611,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       basename,
       future.v8_trailingSlashAwareDataRequests,
       page,
-      location2,
+      location,
       nextMatches
     ]);
     return /* @__PURE__ */ React8.createElement(React8.Fragment, null, dataHrefs.map((href) => /* @__PURE__ */ React8.createElement("link", { key: href, rel: "prefetch", as: "fetch", href, ...linkProps })));
@@ -17621,7 +17621,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     matches: nextMatches,
     ...linkProps
   }) {
-    let location2 = useLocation();
+    let location = useLocation();
     let { future, manifest, routeModules } = useFrameworkContext();
     let { basename } = useDataRouterContext2();
     let { loaderData, matches } = useDataRouterStateContext();
@@ -17631,10 +17631,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         nextMatches,
         matches,
         manifest,
-        location2,
+        location,
         "data"
       ),
-      [page, nextMatches, matches, manifest, location2]
+      [page, nextMatches, matches, manifest, location]
     );
     let newMatchesForAssets = React8.useMemo(
       () => getNewMatchesForLinks(
@@ -17642,13 +17642,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         nextMatches,
         matches,
         manifest,
-        location2,
+        location,
         "assets"
       ),
-      [page, nextMatches, matches, manifest, location2]
+      [page, nextMatches, matches, manifest, location]
     );
     let dataHrefs = React8.useMemo(() => {
-      if (page === location2.pathname + location2.search + location2.hash) {
+      if (page === location.pathname + location.search + location.hash) {
         return [];
       }
       let routesParams = /* @__PURE__ */ new Set();
@@ -17686,7 +17686,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       basename,
       future.v8_trailingSlashAwareDataRequests,
       loaderData,
-      location2,
+      location,
       manifest,
       newMatchesForData,
       nextMatches,
@@ -17787,13 +17787,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       let parsed = parseToInfo(to, basename);
       to = parsed.to;
       let href = useHref(to, { relative });
-      let location2 = useLocation();
+      let location = useLocation();
       let maskedHref = null;
       if (mask) {
         let resolved = resolveTo(
           mask,
           [],
-          location2.mask ? location2.mask.pathname : "/",
+          location.mask ? location.mask.pathname : "/",
           true
         );
         if (basename !== "/") {
@@ -17855,14 +17855,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       ...rest
     }, ref) {
       let path = useResolvedPath(to, { relative: rest.relative });
-      let location2 = useLocation();
+      let location = useLocation();
       let routerState = React10.useContext(DataRouterStateContext);
       let { navigator: navigator2, basename } = React10.useContext(NavigationContext);
       let isTransitioning = routerState != null && // Conditional usage is OK here because the usage of a data router is static
       // eslint-disable-next-line react-hooks/rules-of-hooks
       useViewTransitionState(path) && viewTransition === true;
       let toPathname = navigator2.encodeLocation ? navigator2.encodeLocation(path).pathname : path.pathname;
-      let locationPathname = location2.pathname;
+      let locationPathname = location.pathname;
       let nextLocationPathname = routerState && routerState.navigation && routerState.navigation.location ? routerState.navigation.location.pathname : null;
       if (!caseSensitive) {
         locationPathname = locationPathname.toLowerCase();
@@ -17975,19 +17975,19 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   }) {
     let remixContext = React10.useContext(FrameworkContext);
     let { basename } = React10.useContext(NavigationContext);
-    let location2 = useLocation();
+    let location = useLocation();
     let matches = useMatches();
     useScrollRestoration({ getKey, storageKey });
     let ssrKey = React10.useMemo(
       () => {
         if (!remixContext || !getKey) return null;
         let userKey = getScrollRestorationKey(
-          location2,
+          location,
           matches,
           basename,
           getKey
         );
-        return userKey !== location2.key ? userKey : null;
+        return userKey !== location.key ? userKey : null;
       },
       // Nah, we only need this the first time for the SSR render
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -18054,13 +18054,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     useTransitions
   } = {}) {
     let navigate = useNavigate();
-    let location2 = useLocation();
+    let location = useLocation();
     let path = useResolvedPath(to, { relative });
     return React10.useCallback(
       (event) => {
         if (shouldProcessLinkClick(event, target)) {
           event.preventDefault();
-          let replace2 = replaceProp !== void 0 ? replaceProp : createPath(location2) === createPath(path);
+          let replace2 = replaceProp !== void 0 ? replaceProp : createPath(location) === createPath(path);
           let doNavigate = () => navigate(to, {
             replace: replace2,
             mask,
@@ -18078,7 +18078,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         }
       },
       [
-        location2,
+        location,
         navigate,
         path,
         replaceProp,
@@ -18147,9 +18147,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     invariant(routeContext, "useFormAction must be used inside a RouteContext");
     let [match] = routeContext.matches.slice(-1);
     let path = { ...useResolvedPath(action ? action : ".", { relative }) };
-    let location2 = useLocation();
+    let location = useLocation();
     if (action == null) {
-      path.search = location2.search;
+      path.search = location.search;
       let params = new URLSearchParams(path.search);
       let indexValues = params.getAll("index");
       let hasNakedIndexParam = indexValues.some((v) => v === "");
@@ -18170,23 +18170,23 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   }
   var SCROLL_RESTORATION_STORAGE_KEY = "react-router-scroll-positions";
   var savedScrollPositions = {};
-  function getScrollRestorationKey(location2, matches, basename, getKey) {
+  function getScrollRestorationKey(location, matches, basename, getKey) {
     let key = null;
     if (getKey) {
       if (basename !== "/") {
         key = getKey(
           {
-            ...location2,
-            pathname: stripBasename(location2.pathname, basename) || location2.pathname
+            ...location,
+            pathname: stripBasename(location.pathname, basename) || location.pathname
           },
           matches
         );
       } else {
-        key = getKey(location2, matches);
+        key = getKey(location, matches);
       }
     }
     if (key == null) {
-      key = location2.key;
+      key = location.key;
     }
     return key;
   }
@@ -18203,7 +18203,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       /* UseScrollRestoration */
     );
     let { basename } = React10.useContext(NavigationContext);
-    let location2 = useLocation();
+    let location = useLocation();
     let matches = useMatches();
     let navigation = useNavigation();
     React10.useEffect(() => {
@@ -18215,7 +18215,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     usePageHide(
       React10.useCallback(() => {
         if (navigation.state === "idle") {
-          let key = getScrollRestorationKey(location2, matches, basename, getKey);
+          let key = getScrollRestorationKey(location, matches, basename, getKey);
           savedScrollPositions[key] = window.scrollY;
         }
         try {
@@ -18230,7 +18230,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           );
         }
         window.history.scrollRestoration = "auto";
-      }, [navigation.state, getKey, basename, location2, matches, storageKey])
+      }, [navigation.state, getKey, basename, location, matches, storageKey])
     );
     if (typeof document !== "undefined") {
       React10.useLayoutEffect(() => {
@@ -18248,7 +18248,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         let disableScrollRestoration = router?.enableScrollRestoration(
           savedScrollPositions,
           () => window.scrollY,
-          getKey ? (location22, matches2) => getScrollRestorationKey(location22, matches2, basename, getKey) : void 0
+          getKey ? (location2, matches2) => getScrollRestorationKey(location2, matches2, basename, getKey) : void 0
         );
         return () => disableScrollRestoration && disableScrollRestoration();
       }, [router, basename, getKey]);
@@ -18261,9 +18261,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           return;
         }
         try {
-          if (location2.hash) {
+          if (location.hash) {
             let el2 = document.getElementById(
-              decodeURIComponent(location2.hash.slice(1))
+              decodeURIComponent(location.hash.slice(1))
             );
             if (el2) {
               el2.scrollIntoView();
@@ -18273,7 +18273,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         } catch {
           warning(
             false,
-            `"${location2.hash.slice(
+            `"${location.hash.slice(
               1
             )}" is not a decodable element ID. The view will not scroll to it.`
           );
@@ -18282,7 +18282,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           return;
         }
         window.scrollTo(0, 0);
-      }, [location2, restoreScrollPosition, preventScrollReset]);
+      }, [location, restoreScrollPosition, preventScrollReset]);
     }
   }
   function usePageHide(callback, options) {
@@ -18317,11 +18317,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   // ../../opt/files/kit/index.tsx
   var import_jsx_runtime26 = __toESM(require_jsx_runtime());
   function RouteBridge() {
-    const location2 = useLocation();
+    const location = useLocation();
     const navigate = useNavigate();
     (0, import_react29.useEffect)(() => {
-      window.instinctFile.route(location2.pathname + location2.search + location2.hash);
-    }, [location2]);
+      window.instinctFile.route(location.pathname + location.search + location.hash);
+    }, [location]);
     (0, import_react29.useEffect)(() => {
       const restore = (event) => navigate(event.detail, { replace: true });
       window.addEventListener("instinct-route", restore);
@@ -20232,8 +20232,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         ctx.fillRect(0, 0, W3, H2);
       }
       ctx.setTransform(cs2, 0, yaw * 0.11, cs2, -yaw * W3 * 0.11, pitch * H2 * 0.07);
-      drawWork(st3, { dx, dy, dw, dh }, warpAt);
       drawHand(t, dt3, Math.max(0, Math.min(1, st3.touch || 0)), Math.max(0, Math.min(1, st3.voice || 0)), prog);
+      drawWork(st3, { dx, dy, dw, dh }, warpAt);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
     function drawThreads(cx, cy, size, prog, lv, touch, T, brk) {
@@ -20324,10 +20324,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       const touch = Math.max(0, Math.min(1, st3.touch || 0));
       const prog = Math.max(0, Math.min(1, st3.progress || 0));
       const wf = warpAt(0.5, 0.6);
-      const size = Math.min(g.dw * 0.26, H2 * 0.34);
-      const cx = g.dx + wf.ox + g.dw * 0.5;
-      let cy = g.dy + wf.oy + g.dh * 0.6;
-      cy = Math.max(H2 * 0.56, Math.min(H2 * 0.8, cy));
+      const size = Math.min(g.dw * 0.34, H2 * 0.42);
+      const cx = g.dx + wf.ox + g.dw * 0.3;
+      let cy = g.dy + wf.oy + g.dh * 0.58;
+      cy = Math.max(H2 * 0.42, Math.min(H2 * 0.66, cy));
       const shake = lv * (4e-3 + prog * 6e-3) * size;
       const sx = Math.sin(T * 41.3) * shake + Math.sin(T * 27.1) * shake * 0.6;
       const sy = Math.cos(T * 37.7) * shake * 0.8 + Math.sin(T * 19.3) * shake * 0.4;
@@ -20354,6 +20354,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       ctx.arc(0, 0, size * 0.55, 0, 6.284);
       ctx.fill();
       ctx.restore();
+      try {
+        document.documentElement.dataset.rqwork = [WORK_OBJECT, brk, Math.round(cx), Math.round(cy), Math.round(size), workMasked ? 1 : 0, H2].join(",");
+      } catch (e2) {
+      }
       if (WORK_OBJECT) {
         drawWorkObject(cx + sx, cy + sy, size, prog, lv, touch, T, brk);
         knotPt = { x: cx + sx, y: cy + sy, r: size, on: brk < 0.9 };
@@ -20470,6 +20474,35 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       }
     }
     const CORDS = 4;
+    let clothTex = null;
+    function getClothTex() {
+      if (clothTex) return clothTex;
+      const N3 = 256;
+      const c = document.createElement("canvas");
+      c.width = N3;
+      c.height = N3;
+      const g = c.getContext("2d");
+      if (!g) return null;
+      const img = g.createImageData(N3, N3);
+      for (let i = 0; i < N3 * N3; i++) {
+        const v = 128 + (Math.random() - 0.5) * 90;
+        img.data[i * 4] = v;
+        img.data[i * 4 + 1] = v;
+        img.data[i * 4 + 2] = v;
+        img.data[i * 4 + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+      g.strokeStyle = "rgba(0,0,0,0.10)";
+      g.lineWidth = 1;
+      for (let y = 0; y < N3; y += 3) {
+        g.beginPath();
+        g.moveTo(0, y);
+        g.lineTo(N3, y + 1);
+        g.stroke();
+      }
+      clothTex = c;
+      return c;
+    }
     function cordKnots(prog) {
       const out = [];
       for (let i = 0; i < CORDS; i++) {
@@ -20484,178 +20517,261 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       const shake = (lv * 6e-3 + prog * 4e-3) * size;
       const jx = Math.sin(T * 39.1) * shake, jy = Math.cos(T * 33.7) * shake * 0.7;
       const ox = cx + jx, oy = cy + jy;
+      const open = Math.max(0, Math.min(1, (prog - 0.55) / 0.45));
+      const sink = Math.max(0, Math.min(1, brk));
       ctx.save();
-      ctx.translate(ox, oy + R3 * 0.95);
-      ctx.scale(1, 0.3);
-      const gsh = ctx.createRadialGradient(0, 0, R3 * 0.1, 0, 0, R3 * 1.5);
-      gsh.addColorStop(0, "rgba(0,0,0,0.62)");
+      ctx.translate(ox, oy + R3 * 1.12);
+      ctx.scale(1, 0.26);
+      const gsh = ctx.createRadialGradient(0, 0, R3 * 0.05, 0, 0, R3 * 1.5);
+      gsh.addColorStop(0, "rgba(0,0,0,0.70)");
       gsh.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = gsh;
       ctx.beginPath();
       ctx.arc(0, 0, R3 * 1.5, 0, 6.284);
       ctx.fill();
       ctx.restore();
-      const open = Math.max(0, Math.min(1, (prog - 0.62) / 0.38));
-      const sink = Math.max(0, Math.min(1, brk));
       ctx.save();
       ctx.translate(ox, oy);
-      ctx.rotate(Math.sin(T * 0.5) * 0.02 + (1 - prog) * 0.03);
+      ctx.rotate(Math.sin(T * 0.5) * 0.015 + (1 - prog) * 0.02 - 0.1);
+      ctx.scale(1, 0.96);
+      const back = ctx.createRadialGradient(0, 0, R3 * 0.4, 0, 0, R3 * 1.9);
+      back.addColorStop(0, "rgba(3,2,2,0.80)");
+      back.addColorStop(0.6, "rgba(3,2,2,0.45)");
+      back.addColorStop(1, "rgba(3,2,2,0)");
+      ctx.fillStyle = back;
+      ctx.beginPath();
+      ctx.arc(0, 0, R3 * 1.9, 0, 6.284);
+      ctx.fill();
       const clothA = Math.max(0, 1 - sink * 1.05);
-      if (clothA > 0.01) {
-        const body = ctx.createRadialGradient(-R3 * 0.35, -R3 * 0.45, R3 * 0.08, 0, 0, R3 * 1.12);
-        body.addColorStop(0, "rgba(122,104,84," + (0.98 * clothA).toFixed(3) + ")");
-        body.addColorStop(0.45, "rgba(84,68,54," + (0.98 * clothA).toFixed(3) + ")");
-        body.addColorStop(0.78, "rgba(52,40,31," + (0.98 * clothA).toFixed(3) + ")");
-        body.addColorStop(1, "rgba(26,19,14," + (0.98 * clothA).toFixed(3) + ")");
-        ctx.fillStyle = body;
+      function bagPath(neck) {
+        const nw = R3 * (0.2 + 0.26 * neck);
+        const ny = -R3 * (0.52 - 0.1 * neck);
         ctx.beginPath();
-        ctx.ellipse(0, 0, R3, R3 * 0.86, 0.1, 0, 6.284);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(20,14,10," + (0.45 * clothA).toFixed(3) + ")";
-        ctx.lineWidth = Math.max(1, R3 * 0.035);
-        for (let f2 = 0; f2 < 4; f2++) {
-          const a0 = -0.9 + f2 * 0.55;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, R3 * (0.94 - f2 * 0.06), R3 * (0.8 - f2 * 0.05), 0.1, a0, a0 + 1.5);
-          ctx.stroke();
-        }
-        const sheen = ctx.createLinearGradient(-R3, -R3, R3 * 0.4, R3);
-        sheen.addColorStop(0, "rgba(255,238,210," + (0.1 * clothA).toFixed(3) + ")");
-        sheen.addColorStop(0.5, "rgba(255,238,210,0)");
-        ctx.fillStyle = sheen;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, R3, R3 * 0.86, 0.1, 0, 6.284);
-        ctx.fill();
-        if (open > 0.02) {
-          ctx.save();
-          ctx.globalAlpha = open * clothA;
-          ctx.fillStyle = "rgba(8,5,4,0.92)";
-          ctx.beginPath();
-          ctx.ellipse(0, -R3 * 0.05, R3 * (0.3 + 0.45 * open), R3 * (0.16 + 0.34 * open), 0.05, 0, 6.284);
-          ctx.fill();
-          ctx.restore();
-        }
+        ctx.moveTo(-nw, ny);
+        ctx.bezierCurveTo(-R3 * 1.02, -R3 * 0.3, -R3 * 0.95, R3 * 0.86, 0, R3 * 0.9);
+        ctx.bezierCurveTo(R3 * 0.95, R3 * 0.86, R3 * 1.02, -R3 * 0.3, nw, ny);
+        ctx.bezierCurveTo(nw * 0.55, ny - R3 * 0.06, -nw * 0.55, ny - R3 * 0.06, -nw, ny);
+        ctx.closePath();
       }
-      const itemsA = Math.max(0, Math.min(1, (prog - 0.35) / 0.45));
-      if (itemsA > 0.01) {
+      if (clothA > 0.01) {
         ctx.save();
-        ctx.globalAlpha = itemsA * Math.max(0, 1 - sink * 0.9);
-        const lift = open * R3 * 0.55;
+        ctx.globalAlpha = clothA;
+        bagPath(open);
+        const body = ctx.createRadialGradient(-R3 * 0.38, -R3 * 0.3, R3 * 0.1, R3 * 0.1, R3 * 0.3, R3 * 1.35);
+        body.addColorStop(0, "rgba(178,152,120,1)");
+        body.addColorStop(0.3, "rgba(132,110,86,1)");
+        body.addColorStop(0.62, "rgba(84,67,51,1)");
+        body.addColorStop(0.86, "rgba(44,34,25,1)");
+        body.addColorStop(1, "rgba(22,16,12,1)");
+        ctx.fillStyle = body;
+        ctx.fill();
         ctx.save();
-        ctx.translate(-R3 * 0.18, -R3 * 0.28 - lift);
-        ctx.rotate(-0.22 + open * 0.1);
-        const cw = R3 * 0.62, ch = R3 * 0.2;
-        const cg = ctx.createLinearGradient(0, -ch / 2, 0, ch / 2);
-        cg.addColorStop(0, "rgba(176,140,92,1)");
-        cg.addColorStop(0.5, "rgba(132,98,58,1)");
-        cg.addColorStop(1, "rgba(88,62,36,1)");
-        ctx.fillStyle = cg;
-        ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
-        ctx.fillStyle = "rgba(60,40,22,0.95)";
-        for (let i = 0; i < 9; i++) {
-          ctx.fillRect(-cw / 2 + cw * (0.08 + i * 0.098), ch * 0.1, cw * 0.026, ch * 0.55);
+        bagPath(open);
+        ctx.clip();
+        const tex = getClothTex();
+        if (tex) {
+          ctx.globalAlpha = 0.34 * clothA;
+          ctx.globalCompositeOperation = "overlay";
+          const pat = ctx.createPattern(tex, "repeat");
+          if (pat) {
+            ctx.fillStyle = pat;
+            ctx.fillRect(-R3 * 1.3, -R3 * 1.3, R3 * 2.6, R3 * 2.6);
+          }
         }
         ctx.restore();
-        ctx.strokeStyle = "rgba(18,12,9,0.85)";
-        ctx.lineWidth = Math.max(0.7, R3 * 0.012);
-        for (let i = 0; i < 5; i++) {
+        ctx.save();
+        bagPath(open);
+        ctx.clip();
+        ctx.lineCap = "round";
+        for (let i = 0; i < 9; i++) {
+          const a = -0.5 + i / 8 * 3;
+          const x0 = Math.cos(a) * R3 * 0.18, y0 = -R3 * 0.42 + Math.sin(a) * R3 * 0.06;
+          const x1 = Math.cos(a) * R3 * (0.55 + i % 3 * 0.1);
+          const y1 = -R3 * 0.1 + Math.abs(Math.sin(a)) * R3 * (0.45 + i % 4 * 0.12);
+          ctx.strokeStyle = "rgba(20,14,10," + (0.34 * clothA).toFixed(3) + ")";
+          ctx.lineWidth = Math.max(1, R3 * 0.022);
           ctx.beginPath();
-          ctx.moveTo(R3 * (0.02 + i * 0.03), -R3 * 0.1 - lift);
-          ctx.bezierCurveTo(R3 * (0.16 + i * 0.02), -R3 * 0.26 - lift, R3 * (0.24 - i * 0.01), R3 * 0.06 - lift, R3 * (0.1 + i * 0.02), R3 * 0.26 - lift);
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo((x0 + x1) * 0.5 + R3 * 0.06, (y0 + y1) * 0.5, x1, y1);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(220,196,158," + (0.1 * clothA).toFixed(3) + ")";
+          ctx.lineWidth = Math.max(0.7, R3 * 0.01);
+          ctx.beginPath();
+          ctx.moveTo(x0 + R3 * 0.012, y0 - R3 * 8e-3);
+          ctx.quadraticCurveTo((x0 + x1) * 0.5 + R3 * 0.06, (y0 + y1) * 0.5 - R3 * 0.012, x1, y1);
           ctx.stroke();
         }
-        ctx.strokeStyle = "rgba(150,120,74,0.9)";
+        ctx.restore();
+        ctx.save();
+        bagPath(open);
+        ctx.strokeStyle = "rgba(238,204,158," + (0.34 * clothA).toFixed(3) + ")";
+        ctx.lineWidth = Math.max(1, R3 * 0.022);
+        ctx.beginPath();
+        ctx.ellipse(0, R3 * 0.18, R3 * 0.9, R3 * 0.8, 0, Math.PI * 1.02, Math.PI * 1.62);
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+      }
+      if (clothA > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = clothA;
+        const nw = R3 * (0.2 + 0.26 * open);
+        const ny = -R3 * (0.52 - 0.1 * open);
+        const ng = ctx.createLinearGradient(-nw, ny, nw, ny);
+        ng.addColorStop(0, "rgba(64,50,38,1)");
+        ng.addColorStop(0.45, "rgba(122,100,78,1)");
+        ng.addColorStop(1, "rgba(52,40,30,1)");
+        ctx.fillStyle = ng;
+        ctx.beginPath();
+        ctx.moveTo(-nw, ny + R3 * 0.04);
+        ctx.quadraticCurveTo(-nw * 0.5, ny - R3 * 0.26, 0, ny - R3 * 0.24);
+        ctx.quadraticCurveTo(nw * 0.5, ny - R3 * 0.26, nw, ny + R3 * 0.04);
+        ctx.quadraticCurveTo(0, ny + R3 * 0.16, -nw, ny + R3 * 0.04);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(26,20,14,0.95)";
+        ctx.lineWidth = Math.max(2, R3 * 0.075);
+        ctx.beginPath();
+        ctx.moveTo(-nw * 1.05, ny - R3 * 0.02);
+        ctx.quadraticCurveTo(0, ny + R3 * 0.09, nw * 1.05, ny - R3 * 0.04);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(198,168,124,0.35)";
         ctx.lineWidth = Math.max(0.8, R3 * 0.018);
-        for (let i = 0; i < 6; i++) {
-          const a = -1.1 + i * 0.42;
-          ctx.beginPath();
-          ctx.moveTo(0, -R3 * 0.05 - lift);
-          ctx.quadraticCurveTo(Math.cos(a) * R3 * 0.22, -R3 * 0.2 - lift, Math.cos(a) * R3 * 0.34, Math.sin(a) * R3 * 0.18 - lift);
-          ctx.stroke();
-        }
+        ctx.beginPath();
+        ctx.moveTo(-nw * 1, ny - R3 * 0.05);
+        ctx.quadraticCurveTo(0, ny + R3 * 0.05, nw * 1, ny - R3 * 0.07);
+        ctx.stroke();
+        const kx = nw * 0.15, ky = ny - R3 * 0.03;
+        const un = open;
+        ctx.strokeStyle = "rgba(24,18,13,0.98)";
+        ctx.lineWidth = Math.max(2, R3 * 0.07);
+        ctx.beginPath();
+        ctx.ellipse(kx - R3 * 0.03 - un * R3 * 0.07, ky, R3 * 0.105, R3 * 0.074, 0.5, 0, 6.284);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(kx + R3 * 0.065 + un * R3 * 0.08, ky + R3 * 0.012, R3 * 0.092, R3 * 0.064, -0.4, 0, 6.284);
+        ctx.stroke();
+        ctx.lineWidth = Math.max(1.5, R3 * 0.045);
+        ctx.beginPath();
+        ctx.moveTo(kx, ky + R3 * 0.02);
+        ctx.quadraticCurveTo(kx - R3 * 0.12, ky + R3 * 0.2 + un * R3 * 0.1, kx - R3 * 0.06, ky + R3 * 0.34 + un * R3 * 0.22);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(kx, ky + R3 * 0.02);
+        ctx.quadraticCurveTo(kx + R3 * 0.16, ky + R3 * 0.16 + un * R3 * 0.08, kx + R3 * 0.22, ky + R3 * 0.3 + un * R3 * 0.18);
+        ctx.stroke();
         ctx.restore();
       }
       const ks2 = cordKnots(prog);
-      for (let i = 0; i < CORDS; i++) {
+      for (let i = 0; i < 3; i++) {
         const u = ks2[i];
-        const ang = -0.6 + i * 0.52 + (1 - u) * 0.05;
-        const rr2 = R3 * (1.02 + 0.1 * u);
-        const slip = u * u * R3 * 0.55;
-        const al2 = Math.max(0, 1 - u * 1.15) * Math.max(0, 1 - sink * 1.1);
+        const al2 = Math.max(0, 1 - u * 1.2) * Math.max(0, 1 - sink * 1.1);
         if (al2 <= 0.02) continue;
-        const wob = Math.sin(T * (2 + i * 0.4) + i) * (0.012 + 0.05 * lv) * R3;
+        const yy = R3 * (-0.16 + i * 0.3) + u * R3 * 0.55;
+        const bw = R3 * (0.9 - i * 0.04);
         ctx.save();
         ctx.globalAlpha = al2;
-        ctx.translate(Math.cos(ang) * rr2 * 0.3, Math.sin(ang) * rr2 * 0.3 + slip);
-        ctx.rotate(ang + (1 - u) * 0.15);
-        ctx.strokeStyle = "rgba(38,30,22,0.95)";
-        ctx.lineWidth = Math.max(1.2, R3 * (0.03 - 0.01 * u));
-        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(0,0,0,0.55)";
+        ctx.lineWidth = Math.max(3, R3 * 0.135);
         ctx.beginPath();
-        ctx.ellipse(0, 0, rr2 * 0.52, rr2 * 0.3, 0.2, -2.5 + wob, 1.1 + wob);
+        ctx.moveTo(-bw, yy + R3 * 0.02);
+        ctx.quadraticCurveTo(0, yy + R3 * 0.14, bw, yy - R3 * 0.03);
         ctx.stroke();
-        const kx = Math.cos(1.9) * rr2 * 0.44, ky = Math.sin(1.9) * rr2 * 0.26;
-        const gap = u * R3 * 0.1;
-        ctx.strokeStyle = "rgba(28,21,15,0.98)";
-        ctx.lineWidth = Math.max(1.4, R3 * 0.038);
+        ctx.strokeStyle = "rgba(46,36,26,1)";
+        ctx.lineWidth = Math.max(2.5, R3 * 0.105);
         ctx.beginPath();
-        ctx.ellipse(kx - gap, ky, R3 * 0.085, R3 * 0.055, 0.6, 0, 6.284);
+        ctx.moveTo(-bw, yy);
+        ctx.quadraticCurveTo(0, yy + R3 * 0.12, bw, yy - R3 * 0.05);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(206,176,128,0.42)";
+        ctx.lineWidth = Math.max(1, R3 * 0.026);
+        ctx.beginPath();
+        ctx.moveTo(-bw, yy - R3 * 0.026);
+        ctx.quadraticCurveTo(0, yy + R3 * 0.09, bw, yy - R3 * 0.076);
+        ctx.stroke();
+        const kx2 = R3 * (i % 2 ? 0.3 : -0.26), ky2 = yy + R3 * (i % 2 ? 0.085 : 0.075);
+        ctx.strokeStyle = "rgba(30,23,16,1)";
+        ctx.lineWidth = Math.max(2.5, R3 * 0.095);
+        ctx.beginPath();
+        ctx.ellipse(kx2 - u * R3 * 0.05, ky2, R3 * 0.075, R3 * 0.05, 0.6, 0, 6.284);
         ctx.stroke();
         ctx.beginPath();
-        ctx.ellipse(kx + gap, ky + u * R3 * 0.05, R3 * 0.075, R3 * 0.048, -0.4, 0, 6.284);
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(52,40,30,0.9)";
-        ctx.lineWidth = Math.max(1, R3 * 0.022);
-        ctx.beginPath();
-        ctx.moveTo(kx + gap, ky);
-        ctx.quadraticCurveTo(kx + R3 * 0.22, ky - R3 * 0.1 + wob * 2, kx + R3 * (0.3 + 0.25 * u), ky + R3 * (0.16 + 0.5 * u));
+        ctx.ellipse(kx2 + R3 * 0.045 + u * R3 * 0.06, ky2 + R3 * 0.012, R3 * 0.062, R3 * 0.042, -0.4, 0, 6.284);
         ctx.stroke();
         ctx.restore();
       }
+      const itemsA = Math.max(0, Math.min(1, (prog - 0.3) / 0.45));
+      if (itemsA > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = itemsA * Math.max(0, 1 - sink * 0.9);
+        const lift = open * R3 * 0.42;
+        ctx.save();
+        ctx.translate(-R3 * 0.16, -R3 * 0.34 - lift);
+        ctx.rotate(-0.3 + open * 0.16);
+        const cw = R3 * 0.66, ch = R3 * 0.22;
+        const cg = ctx.createLinearGradient(0, -ch / 2, 0, ch / 2);
+        cg.addColorStop(0, "rgba(186,150,100,1)");
+        cg.addColorStop(0.55, "rgba(138,104,64,1)");
+        cg.addColorStop(1, "rgba(84,58,32,1)");
+        ctx.fillStyle = cg;
+        ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+        ctx.fillStyle = "rgba(48,32,18,0.95)";
+        for (let i = 0; i < 10; i++) ctx.fillRect(-cw / 2 + cw * (0.07 + i * 0.088), ch * 0.08, cw * 0.024, ch * 0.58);
+        ctx.restore();
+        ctx.strokeStyle = "rgba(16,11,8,0.9)";
+        ctx.lineWidth = Math.max(0.8, R3 * 0.013);
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo(R3 * (0 + i * 0.028), -R3 * 0.16 - lift);
+          ctx.bezierCurveTo(R3 * (0.18 + i * 0.02), -R3 * 0.32 - lift, R3 * (0.26 - i * 0.01), R3 * 0.02 - lift, R3 * (0.08 + i * 0.02), R3 * 0.24 - lift);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(158,128,80,0.95)";
+        ctx.lineWidth = Math.max(1, R3 * 0.02);
+        for (let i = 0; i < 7; i++) {
+          const a = -1.2 + i * 0.4;
+          ctx.beginPath();
+          ctx.moveTo(0, -R3 * 0.1 - lift);
+          ctx.quadraticCurveTo(Math.cos(a) * R3 * 0.26, -R3 * 0.26 - lift, Math.cos(a) * R3 * 0.4, Math.sin(a) * R3 * 0.2 - lift);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       if (heat > 0.15 && sink < 1) {
-        const hg = ctx.createRadialGradient(0, R3 * 0.25, R3 * 0.05, 0, R3 * 0.25, R3 * 1.1);
-        hg.addColorStop(0, "rgba(255,120,40," + (0.1 * heat).toFixed(3) + ")");
+        const hg = ctx.createRadialGradient(0, R3 * 0.55, R3 * 0.05, 0, R3 * 0.55, R3 * 1.1);
+        hg.addColorStop(0, "rgba(255,110,36," + (0.1 * heat).toFixed(3) + ")");
         hg.addColorStop(1, "rgba(255,90,20,0)");
         ctx.fillStyle = hg;
         ctx.beginPath();
-        ctx.arc(0, R3 * 0.25, R3 * 1.1, 0, 6.284);
+        ctx.arc(0, R3 * 0.55, R3 * 1.1, 0, 6.284);
         ctx.fill();
       }
       ctx.restore();
       if (brk > 1e-3) {
-        const bowlY = oy + R3 * 1.25;
-        const bw = R3 * 1.55, bh = R3 * 0.5;
+        const bowlY = oy + R3 * 1.35;
+        const bw = R3 * 1.6, bh = R3 * 0.52;
         ctx.save();
         const bg = ctx.createLinearGradient(0, bowlY - bh, 0, bowlY + bh);
-        bg.addColorStop(0, "rgba(120,120,126,0.95)");
-        bg.addColorStop(1, "rgba(46,46,52,0.95)");
+        bg.addColorStop(0, "rgba(126,126,132,0.96)");
+        bg.addColorStop(1, "rgba(44,44,50,0.96)");
         ctx.fillStyle = bg;
         ctx.beginPath();
         ctx.ellipse(ox, bowlY, bw, bh, 0, 0, 6.284);
         ctx.fill();
         const wg2 = ctx.createLinearGradient(0, bowlY - bh * 0.8, 0, bowlY + bh * 0.8);
-        wg2.addColorStop(0, "rgba(28,52,60,0.92)");
-        wg2.addColorStop(1, "rgba(10,22,28,0.95)");
+        wg2.addColorStop(0, "rgba(26,50,58,0.94)");
+        wg2.addColorStop(1, "rgba(8,20,26,0.96)");
         ctx.fillStyle = wg2;
         ctx.beginPath();
         ctx.ellipse(ox, bowlY, bw * 0.92, bh * 0.82, 0, 0, 6.284);
         ctx.fill();
-        ctx.strokeStyle = "rgba(180,220,230," + (0.3 * (1 - brk * 0.6)).toFixed(3) + ")";
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(180,220,230," + (0.32 * (1 - brk * 0.6)).toFixed(3) + ")";
+        ctx.lineWidth = 1.3;
         for (let i = 0; i < 3; i++) {
           const rr2 = bw * (0.25 + i * 0.22) * (0.6 + brk * 0.7);
           ctx.beginPath();
           ctx.ellipse(ox, bowlY, rr2, rr2 * 0.32, 0, 0, 6.284);
           ctx.stroke();
-        }
-        for (let i = 0; i < 8; i++) {
-          const a = i * 2.399 % 6.283;
-          const rr2 = bw * (0.12 + i * 13 % 70 / 190);
-          const px = ox + Math.cos(a) * rr2, py = bowlY + Math.sin(a) * rr2 * 0.3 - brk * R3 * 0.3;
-          ctx.fillStyle = "rgba(200,235,240," + (0.25 * (1 - brk)).toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.arc(px, py, R3 * (0.012 + i % 3 * 6e-3), 0, 6.284);
-          ctx.fill();
         }
         ctx.restore();
       }
@@ -20679,12 +20795,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         return;
       }
       const e2 = 1 - Math.pow(1 - handH, 2.3);
-      const size = W3 * (0.3 + 0.16 * e2);
+      const size = W3 * (0.24 + 0.12 * e2);
       const x0 = W3 * 1.18, y0 = H2 * 1.08;
       const x1 = W3 * 0.7, y1 = H2 * 0.5;
       let cx = x0 + (x1 - x0) * e2;
       let cy = y0 + (y1 - y0) * e2;
-      const rot = (30 - 40 * e2) * Math.PI / 180 + twist;
       const held = Math.max(0, Math.min(1, (handH - 0.72) / 0.28));
       cx += Math.sin(t * 22.7) * W3 * 45e-4 * held;
       cy += Math.cos(t * 26.9) * H2 * 35e-4 * held;
@@ -20701,6 +20816,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       }
       cx += pullX;
       cy += pullY;
+      const rot = (30 - 40 * e2) * Math.PI / 180 + twist;
       const hw = size;
       const hh = size * (handImg.height / handImg.width);
       const hx = cx - hw * 0.5;
@@ -20962,7 +21078,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 
   // src/App.tsx
   var import_jsx_runtime27 = __toESM(require_jsx_runtime());
-  var RQ_VERSION = "v65";
+  var RQ_VERSION = "v74";
   var BISMILLAH = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0627\u0644\u0644\u0651\u064E\u0647\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0652\u0645\u064E\u0670\u0646\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650";
   function useLines(lines) {
     const [index, setIndex] = (0, import_react30.useState)(1);
@@ -21014,6 +21130,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     }, [src]);
     return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { ref, className: "rq-patient", style: { backgroundImage: `url(${src})` }, "aria-hidden": "true" });
   }
+  var SCENE_LIVE = { progress: 0, voice: 0, touch: 0 };
   function Room({ convulse = 0.12, mouth = 0.35, touch = 0, cy = 0.42, workCrack = 0, workBreak = 0 }) {
     const cvRef = (0, import_react30.useRef)(null);
     const fxRef = (0, import_react30.useRef)(null);
@@ -21099,7 +21216,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         const target = Math.min(1, live.current.convulse + spasm * 0.35);
         conv += (target - conv) * Math.min(1, dt3 * 5);
         const m = Math.pow(Math.abs(Math.sin(t * 2.2)), 0.7) * live.current.mouth * (Math.sin(t * 1.3) < -0.7 ? 0.15 : 1);
-        scene.draw({ t, convulse: conv, touch: live.current.touch, mouth: m, progress: conv * 0.5, jolt: spasm * 0.4, workCrack: live.current.workCrack, workBreak: live.current.workBreak, workKind: live.current.workKind });
+        scene.draw({ t, convulse: conv, touch: Math.max(live.current.touch, SCENE_LIVE.touch), mouth: m, progress: Math.max(conv * 0.5, SCENE_LIVE.progress), voice: SCENE_LIVE.voice, jolt: spasm * 0.4, workCrack: Math.max(live.current.workCrack, Math.max(0, Math.min(1, (SCENE_LIVE.progress - 0.55) / 0.4))), workBreak: live.current.workBreak, workKind: live.current.workKind });
         tune(now);
         raf = requestAnimationFrame(tick);
       };
@@ -21417,8 +21534,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         } else if (silence > 1) {
           progressRef.current = Math.max(0, progressRef.current - dt3 * 0.9);
         }
-        const dbg = location.search.indexOf("debug=1") >= 0 ? window.__rqDbg : null;
-        const p = dbg && typeof dbg.progress === "number" ? dbg.progress : progressRef.current;
+        const p = progressRef.current;
+        SCENE_LIVE.progress = p;
+        SCENE_LIVE.voice = on2 ? lvl : 0;
+        SCENE_LIVE.touch = touchVis;
         audio.setChant(active ? 0.12 + p * 0.34 : 0.02);
         audio.setTension(0.2 + p * 0.7);
         if (now > beatAt) {
@@ -21472,7 +21591,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         }
         joltRef.current *= Math.pow(0.82, dt3 * 60);
         try {
-          sceneRef.current?.draw({ t, convulse: conv, touch: dbg && typeof dbg.touch === "number" ? dbg.touch : touchVis, mouth, progress: p, voice: dbg && typeof dbg.voice === "number" ? dbg.voice : on2 ? lvl : 0, jolt: joltRef.current, workCrack: Math.max(0, Math.min(1, (p - 0.55) / 0.4)), workBreak: dbg && typeof dbg.brk === "number" ? dbg.brk : 0, workKind: workKind() });
+          sceneRef.current?.draw({ t, convulse: conv, touch: touchVis, mouth, progress: p, voice: on2 ? lvl : 0, jolt: joltRef.current, workCrack: Math.max(0, Math.min(1, (p - 0.55) / 0.4)), workKind: workKind() });
         } catch (e2) {
           try {
             document.documentElement.dataset.rqerr = String(e2 && e2.message || e2).slice(0, 200);
