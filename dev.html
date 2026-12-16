@@ -20962,7 +20962,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 
   // src/App.tsx
   var import_jsx_runtime27 = __toESM(require_jsx_runtime());
-  var RQ_VERSION = "v64";
+  var RQ_VERSION = "v65";
   var BISMILLAH = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0627\u0644\u0644\u0651\u064E\u0647\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0652\u0645\u064E\u0670\u0646\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650";
   function useLines(lines) {
     const [index, setIndex] = (0, import_react30.useState)(1);
@@ -21471,7 +21471,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           audio.scream(MURMURS[Math.floor(Math.random() * MURMURS.length)], { gain: 0.26, pitch: 112 + Math.random() * 14 });
         }
         joltRef.current *= Math.pow(0.82, dt3 * 60);
-        sceneRef.current?.draw({ t, convulse: conv, touch: dbg && typeof dbg.touch === "number" ? dbg.touch : touchVis, mouth, progress: p, voice: dbg && typeof dbg.voice === "number" ? dbg.voice : on2 ? lvl : 0, jolt: joltRef.current, workCrack: Math.max(0, Math.min(1, (p - 0.55) / 0.4)), workBreak: dbg && typeof dbg.brk === "number" ? dbg.brk : 0, workKind: workKind() });
+        try {
+          sceneRef.current?.draw({ t, convulse: conv, touch: dbg && typeof dbg.touch === "number" ? dbg.touch : touchVis, mouth, progress: p, voice: dbg && typeof dbg.voice === "number" ? dbg.voice : on2 ? lvl : 0, jolt: joltRef.current, workCrack: Math.max(0, Math.min(1, (p - 0.55) / 0.4)), workBreak: dbg && typeof dbg.brk === "number" ? dbg.brk : 0, workKind: workKind() });
+        } catch (e2) {
+          try {
+            document.documentElement.dataset.rqerr = String(e2 && e2.message || e2).slice(0, 200);
+          } catch (x2) {
+          }
+        }
         const fill = meterRef.current;
         if (fill) fill.style.transform = "scaleX(" + p.toFixed(4) + ")";
         if (p >= 1 || now - lastPaint > 70 || Math.abs(p - lastPushed) > 0.03) {
