@@ -5935,6 +5935,21 @@ body {
   text-shadow: none;
   filter: none;
 }
+.rq-hold {
+  border-color: rgba(232, 190, 90, 0.55);
+  background: rgba(120, 92, 26, 0.28);
+  color: #ffe6b0;
+  touch-action: none;
+  user-select: none;
+}
+.rq-hold:active {
+  background: rgba(160, 122, 36, 0.45);
+}
+.rq-micfix {
+  border-color: rgba(200, 200, 210, 0.35);
+  background: rgba(60, 60, 68, 0.35);
+  color: #e6e2d8;
+}
 /*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
 </style></head><body><div id="root"></div><script>window.instinctFile=Object.freeze({initialRoute:'/',route:function(){},navigate:function(){},send:function(){},data:{},asset:function(u){return u;},request:async function(){return {ok:true,json:async function(){return {};},text:async function(){return '';}};},live:{hold:function(){},reveal:function(){}}});</script><script>(() => {
   var __create = Object.create;
@@ -21118,7 +21133,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 
   // src/App.tsx
   var import_jsx_runtime27 = __toESM(require_jsx_runtime());
-  var RQ_VERSION = "v75";
+  var RQ_VERSION = "v76";
   var BISMILLAH = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0627\u0644\u0644\u0651\u064E\u0647\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0652\u0645\u064E\u0670\u0646\u0650 \u0627\u0644\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650";
   function useLines(lines) {
     const [index, setIndex] = (0, import_react30.useState)(1);
@@ -21171,6 +21186,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { ref, className: "rq-patient", style: { backgroundImage: `url(${src})` }, "aria-hidden": "true" });
   }
   var SCENE_LIVE = { progress: 0, voice: 0, touch: 0 };
+  var MIC_RETRY = null;
   function Room({ convulse = 0.12, mouth = 0.35, touch = 0, cy = 0.42, workCrack = 0, workBreak = 0 }) {
     const cvRef = (0, import_react30.useRef)(null);
     const fxRef = (0, import_react30.useRef)(null);
@@ -21417,6 +21433,14 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         }
         if (voice > 0 && voice < floor * 1.4) floor = floor * 0.98 + voice * 0.02;
         const thr = Math.max(0.05, floor * 2.3);
+        if (mic && mic.ctx && mic.ctx.state !== "running") {
+          try {
+            const pr2 = mic.ctx.resume();
+            if (pr2 && pr2.catch) pr2.catch(() => {
+            });
+          } catch (e2) {
+          }
+        }
         if (mic && voice > thr) {
           pRef.current = Math.min(1, pRef.current + dt3 * 0.22);
           if (!heard) setHeard(true);
@@ -21469,6 +21493,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const [micLive, setMicLive] = (0, import_react30.useState)(false);
     const [micStuck, setMicStuck] = (0, import_react30.useState)(false);
     const micOnAt = (0, import_react30.useRef)(0);
+    const [hold, setHold] = (0, import_react30.useState)(false);
+    const holdRef = (0, import_react30.useRef)(false);
+    const lastVoiceRef = (0, import_react30.useRef)(0);
+    const [micCtxState, setMicCtxState] = (0, import_react30.useState)("running");
     (0, import_react30.useEffect)(() => {
       const fx = fxRef.current;
       if (fx) {
@@ -21523,6 +21551,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       let lastPaint = 0;
       let lastPushed = -1;
       let lastLvlPush = 0;
+      let lastCtxPush = 0;
       let voiceFrames = 0;
       const tick = (now) => {
         const dt3 = Math.min(0.06, (now - last) / 1e3);
@@ -21559,12 +21588,30 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           setMicLive(hasMic);
           micOnAt.current = now;
         }
-        if (hasMic && !stuckRef.current && now - micOnAt.current > 9e3 && progressRef.current < 4e-3) {
+        if (mic && mic.ctx && mic.ctx.state !== "running") {
+          try {
+            const pr2 = mic.ctx.resume();
+            if (pr2 && pr2.catch) pr2.catch(() => {
+            });
+          } catch (e2) {
+          }
+        }
+        if (now - lastCtxPush > 500) {
+          lastCtxPush = now;
+          const st3 = mic && mic.ctx ? mic.ctx.state : "none";
+          setMicCtxState(st3);
+        }
+        if (voiceOn) lastVoiceRef.current = now;
+        const idleFor = hasMic ? now - Math.max(micOnAt.current, lastVoiceRef.current) : now - micOnAt.current;
+        if (!stuckRef.current && idleFor > 3500 && progressRef.current < 4e-3) {
           stuckRef.current = true;
           setMicStuck(true);
+        } else if (stuckRef.current && (voiceOn || progressRef.current > 0.02)) {
+          stuckRef.current = false;
+          setMicStuck(false);
         }
         const on2 = voiceOn;
-        const active = voiceOn;
+        const active = voiceOn || holdRef.current;
         if (active) silence = 0;
         else silence += dt3;
         const rate = 1 / Math.max(4, verse.seconds * 0.8);
@@ -21753,11 +21800,47 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: touch ? "rq-btn rq-touch is-on" : "rq-btn rq-touch", onClick: toggleTouch, "aria-pressed": touch, children: touch ? "\u0634\u064A\u0644 \u0625\u064A\u062F\u0643" : "\u062D\u0637 \u0625\u064A\u062F\u0643 \u0639\u0644\u064A\u0647" }),
             micLive ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: progress > 0.02 ? "rq-listening is-hot" : "rq-listening", children: [
               /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "rq-dot" }),
-              micStuck ? "\u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0641\u062A\u0648\u062D \u0628\u0633 \u0645\u0634 \u0633\u0627\u0645\u0639 \u0635\u0648\u062A. \u0642\u0631\u0651\u0628 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0645\u0646 \u0628\u0642\u0643 \u0648\u0627\u0642\u0631\u0627 \u0628\u0635\u0648\u062A \u0623\u0639\u0644\u0649." : progress > 0.02 ? "\u0633\u0627\u0645\u0639\u0643. \u0643\u0645\u0651\u0644." : "\u0633\u0627\u0645\u0639\u0643. \u0627\u0642\u0631\u0627 \u0628\u0635\u0648\u062A\u0643."
+              micStuck ? "\u0627\u0644\u0645\u0627\u064A\u0643 \u0634\u063A\u0627\u0644 \u0628\u0633 \u0645\u0634 \u0633\u0627\u0645\u0639 \u0635\u0648\u062A. \u0642\u0631\u0651\u0628 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0645\u0646 \u0628\u0642\u0643\u060C \u0623\u0648 \u0627\u0636\u063A\u0637 \xAB\u0627\u0636\u063A\u0637 \u0648\u0627\u0633\u062A\u0645\u0631\xBB." : progress > 0.02 ? "\u0627\u0644\u0645\u0627\u064A\u0643 \u0634\u063A\u0627\u0644\u060C \u0633\u0627\u0645\u0639\u0643. \u0643\u0645\u0651\u0644." : "\u0627\u0644\u0645\u0627\u064A\u0643 \u0634\u063A\u0627\u0644. \u0627\u0642\u0631\u0627 \u0628\u0635\u0648\u062A\u0643."
             ] }) : /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "rq-listening is-off", children: [
               /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "rq-dot" }),
-              "\u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0642\u0641\u0648\u0644. \u0645\u0641\u064A\u0634 \u0642\u0631\u0627\u064A\u0629 \u0645\u0646 \u063A\u064A\u0631 \u0635\u0648\u062A\u060C \u0648\u0627\u0644\u0639\u062F\u0651\u0627\u062F \u0648\u0627\u0642\u0641. \u0627\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0648\u0627\u0639\u0645\u0644 \u0631\u064A\u0641\u0631\u064A\u0634."
-            ] })
+              "\u0627\u0644\u0645\u0627\u064A\u0643 \u0648\u0627\u0642\u0641. ",
+              micCtxState === "suspended" ? "\u0627\u0644\u0635\u0648\u062A \u0645\u0648\u0642\u0648\u0641 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u2014 \u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629." : "\u062F\u0648\u0633 \xAB\u0634\u063A\u0651\u0644 \u0627\u0644\u0645\u0627\u064A\u0643\xBB \u0623\u0648 \u0627\u0633\u0645\u062D \u0644\u0644\u0645\u062A\u0635\u0641\u062D \u0628\u0627\u0644\u0645\u0627\u064A\u0643."
+            ] }),
+            !micLive ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { type: "button", className: "rq-btn rq-micfix", onClick: () => {
+              try {
+                MIC_RETRY && MIC_RETRY();
+              } catch (e2) {
+              }
+            }, children: "\u0634\u063A\u0651\u0644 \u0627\u0644\u0645\u0627\u064A\u0643" }) : null,
+            !micLive || micStuck ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+              "button",
+              {
+                type: "button",
+                className: "rq-btn rq-hold",
+                onPointerDown: (e2) => {
+                  holdRef.current = true;
+                  setHold(true);
+                  resumeCtx();
+                  try {
+                    e2.currentTarget.setPointerCapture(e2.pointerId);
+                  } catch {
+                  }
+                },
+                onPointerUp: () => {
+                  holdRef.current = false;
+                  setHold(false);
+                },
+                onPointerCancel: () => {
+                  holdRef.current = false;
+                  setHold(false);
+                },
+                onPointerLeave: () => {
+                  holdRef.current = false;
+                  setHold(false);
+                },
+                children: hold ? "\u0643\u0645\u0651\u0644... \u0633\u0627\u064A\u0628" : "\u0627\u0636\u063A\u0637 \u0648\u0627\u0633\u062A\u0645\u0631"
+              }
+            ) : null
           ] })
         ] })
       ] })
@@ -21893,48 +21976,113 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         delete window.__rqMic;
       };
     }, []);
-    const askMic = async () => {
+    const ctxRef = (0, import_react30.useRef)(null);
+    const resumeCtx2 = () => {
+      const c = ctxRef.current;
+      if (c && c.state !== "running") {
+        try {
+          const pr2 = c.resume();
+          if (pr2 && pr2.catch) pr2.catch(() => {
+          });
+        } catch (e2) {
+        }
+      }
+    };
+    const ensureMic = async () => {
       try {
         const media = navigator.mediaDevices;
         if (!media || !media.getUserMedia) {
           setMicState("off");
           return;
         }
-        const stream = await Promise.race([
-          media.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }),
-          new Promise((resolve) => window.setTimeout(() => resolve(null), 4e3))
-        ]);
-        if (stream) {
-          let ctx = null;
+        const cur2 = micRef.current;
+        const live = cur2 && cur2.stream.getAudioTracks().some((t) => t.readyState === "live");
+        if (live) {
+          resumeCtx2();
+          setMicState(ctxRef.current && ctxRef.current.state === "running" ? "on" : "stalled");
+          return;
+        }
+        setMicState("asking");
+        const stream = await media.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        let ctx = ctxRef.current;
+        if (!ctx) {
           try {
             ctx = new (window.AudioContext || window.webkitAudioContext)();
+            ctxRef.current = ctx;
           } catch (e2) {
             ctx = null;
           }
-          if (!ctx) {
-            setMicState("off");
-            return;
-          }
-          const src = ctx.createMediaStreamSource(stream);
-          const analyser = ctx.createAnalyser();
-          analyser.fftSize = 1024;
-          src.connect(analyser);
-          micRef.current = { analyser, data: new Uint8Array(analyser.fftSize), stream };
-          setMicState("on");
-        } else {
-          setMicState("off");
         }
-      } catch {
-        setMicState("off");
+        if (!ctx) {
+          setMicState("off");
+          return;
+        }
+        try {
+          await ctx.resume();
+        } catch (e2) {
+        }
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        src.connect(analyser);
+        micRef.current = { analyser, data: new Uint8Array(analyser.fftSize), stream, ctx };
+        stream.getAudioTracks().forEach((t) => {
+          t.onended = () => {
+            setMicState("lost");
+          };
+          t.onmute = () => {
+            setMicState("stalled");
+          };
+          t.onunmute = () => {
+            setMicState("on");
+          };
+        });
+        setMicState(ctx.state === "running" ? "on" : "stalled");
+      } catch (err) {
+        const name = String(err && err.name || "");
+        setMicState(name === "NotAllowedError" || name === "SecurityError" ? "denied" : "off");
       }
     };
+    (0, import_react30.useEffect)(() => {
+      const onGesture = () => {
+        resumeCtx2();
+        const cur2 = micRef.current;
+        const live = cur2 && cur2.stream.getAudioTracks().some((t) => t.readyState === "live");
+        if (!live) {
+          Promise.resolve().then(ensureMic).catch(() => {
+          });
+        }
+      };
+      const onVis = () => {
+        if (document.visibilityState === "visible") onGesture();
+      };
+      document.addEventListener("pointerdown", onGesture, true);
+      document.addEventListener("touchstart", onGesture, true);
+      document.addEventListener("visibilitychange", onVis);
+      return () => {
+        document.removeEventListener("pointerdown", onGesture, true);
+        document.removeEventListener("touchstart", onGesture, true);
+        document.removeEventListener("visibilitychange", onVis);
+      };
+    }, []);
+    (0, import_react30.useEffect)(() => {
+      MIC_RETRY = () => {
+        resumeCtx2();
+        Promise.resolve().then(() => ensureMic()).catch(() => {
+        });
+      };
+      return () => {
+        MIC_RETRY = null;
+      };
+    }, []);
     const startSession = () => {
       setPhase({ kind: "intro", ci: 0 });
       try {
         audio.start();
       } catch (e2) {
       }
-      Promise.resolve().then(() => askMic()).catch(() => setMicState("off"));
+      resumeCtx2();
+      Promise.resolve().then(() => ensureMic()).catch(() => setMicState("off"));
     };
     const nextAfterVerse = (ci, vi) => {
       const cs2 = CASES[ci];
